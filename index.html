@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoveLoVedo — Streaming Italia (Netflix, NOW, Paramount+, Disney+, Apple TV+, HBO Max)</title>
+    <!-- Caricamento Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        surface: {
+                            950: '#07090e',
+                            900: '#0f141e',
+                            800: '#161d2b',
+                            700: '#212b3f',
+                        },
+                        brand: {
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hero-glow {
+            background: radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.16), rgba(147, 51, 234, 0.10) 40%, transparent 72%);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #07090e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b3f;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton {
+            background: linear-gradient(90deg, #161d2b 25%, #212b3f 50%, #161d2b 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite linear;
+        }
+    </style>
+</head>
+<body class="bg-surface-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-brand-500/30 selection:text-brand-200 flex flex-col">
+
+    <!-- Sfondo luminoso -->
+    <div class="fixed inset-x-0 top-0 h-[560px] hero-glow pointer-events-none -z-10"></div>
+
+    <!-- Header -->
+    <header class="w-full border-b border-white/5 bg-surface-950/75 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="#" onclick="resetApp(event)" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-400 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-xl font-extrabold tracking-tight text-white leading-none">
+                        DoveLo<span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-purple-400">Vedo</span>
+                    </span>
+                    <span class="text-[10px] font-medium text-slate-400 tracking-wide mt-0.5">CATALOGO ITALIA</span>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>6 Piattaforme Live</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <!-- Hero & Form di Ricerca -->
+        <section class="text-center max-w-4xl mx-auto mb-10">
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+                Dove lo vedo in <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 via-indigo-300 to-purple-400">Italia</span>?
+            </h1>
+            <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mb-8">
+                Controlla in tempo reale la disponibilità di film e serie TV su <strong class="text-slate-200">Netflix</strong>, <strong class="text-slate-200">NOW</strong>, <strong class="text-slate-200">Paramount+</strong>, <strong class="text-slate-200">Disney+ (Disney Channel)</strong>, <strong class="text-slate-200">Apple TV+</strong> e <strong class="text-slate-200">HBO Max</strong>.
+            </p>
+
+            <!-- Barra di Ricerca Principale -->
+            <form id="searchForm" class="bg-surface-900/90 border border-white/10 rounded-2xl p-2.5 sm:p-3 shadow-2xl shadow-black/50 backdrop-blur-sm">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1 flex items-center">
+                        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                        </svg>
+                        <input
+                            type="text"
+                            id="queryInput"
+                            placeholder="Es. Gomorra, Dune, Batman, The Last of Us..."
+                            required
+                            autocomplete="off"
+                            class="w-full bg-surface-800/80 hover:bg-surface-800 focus:bg-surface-800 text-white placeholder-slate-400 rounded-xl pl-11 pr-10 py-3.5 text-sm sm:text-base border border-transparent focus:border-brand-500/50 focus:outline-none transition-all"
+                        />
+                        <button
+                            type="button"
+                            id="clearInputBtn"
+                            onclick="clearQuery()"
+                            class="hidden absolute right-3 text-slate-400 hover:text-white p-1 rounded-lg transition-colors"
+                            title="Svuota campo"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+
+                        <!-- Menu a tendina Autocomplete -->
+                        <div id="autocompleteDropdown" class="hidden absolute left-0 right-0 top-full mt-2 bg-surface-900 border border-white/15 rounded-2xl shadow-2xl shadow-black/70 z-40 overflow-hidden text-left backdrop-blur-xl">
+                            <div id="autocompleteList" class="divide-y divide-white/5 max-h-80 overflow-y-auto"></div>
+                        </div>
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="searchBtn"
+                        class="bg-gradient-to-r from-brand-500 via-indigo-600 to-purple-600 hover:from-brand-400 hover:via-indigo-500 hover:to-purple-500 text-white font-semibold px-6 py-3.5 rounded-xl shadow-lg shadow-indigo-500/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                        <span>Verifica ora</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Riga Filtri: Tipologia + Piattaforme -->
+                <div class="flex flex-col gap-3 pt-3.5 mt-3 border-t border-white/5 text-left">
+                    <!-- Filtro Tipologia -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                        <div class="flex items-center gap-1.5" role="group" aria-label="Filtro tipologia">
+                            <span class="text-xs font-medium text-slate-500 mr-1">Tipologia:</span>
+                            <button type="button" data-type="Tutti" class="type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all bg-brand-500/20 text-brand-300 border border-brand-500/30 cursor-pointer">Tutti</button>
+                            <button type="button" data-type="Film" class="type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent cursor-pointer">Film</button>
+                            <button type="button" data-type="Serie TV" class="type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent cursor-pointer">Serie TV</button>
+                        </div>
+
+                        <div class="flex items-center gap-2 text-xs text-slate-400">
+                            <span>🇮🇹 Italia</span>
+                            <span class="text-slate-600">•</span>
+                            <span id="activePlatformCount" class="text-slate-300 font-medium">6/6 piattaforme</span>
+                        </div>
+                    </div>
+
+                    <!-- Chip Selezionabili per le 6 Piattaforme Italiane -->
+                    <div class="flex flex-wrap items-center gap-2 px-1 pb-1" id="platformFilterBar">
+                        <!-- Generati dinamicamente via JS -->
+                    </div>
+                </div>
+            </form>
+
+            <!-- Suggerimenti Rapidi -->
+            <div class="mt-6">
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-3">Titoli popolari da provare</p>
+                <div id="quickChips" class="flex flex-wrap items-center justify-center gap-2"></div>
+            </div>
+        </section>
+
+        <!-- Stato: Caricamento -->
+        <section id="loadingSection" class="hidden max-w-5xl mx-auto">
+            <div class="flex items-center justify-center gap-3 mb-6 text-brand-300">
+                <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span id="loadingMessage" class="text-sm sm:text-base font-medium">Sto verificando la disponibilità su Netflix, NOW, Paramount+, Disney+, Apple TV+ e HBO Max...</span>
+            </div>
+
+            <div class="bg-surface-900 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-xl">
+                <div class="flex flex-col gap-3 mb-8">
+                    <div class="flex gap-2">
+                        <div class="skeleton h-6 w-20 rounded-full"></div>
+                        <div class="skeleton h-6 w-16 rounded-full"></div>
+                    </div>
+                    <div class="skeleton h-8 w-2/3 rounded-xl"></div>
+                    <div class="skeleton h-4 w-full rounded-lg"></div>
+                    <div class="skeleton h-4 w-4/5 rounded-lg"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="skeleton h-32 rounded-2xl"></div>
+                    <div class="skeleton h-32 rounded-2xl"></div>
+                    <div class="skeleton h-32 rounded-2xl"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stato: Errore -->
+        <section id="errorSection" class="hidden max-w-2xl mx-auto">
+            <div class="bg-rose-500/10 border border-rose-500/30 rounded-3xl p-6 sm:p-8 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">Qualcosa è andato storto</h3>
+                <p id="errorMessage" class="text-sm text-rose-200/80 mb-6">Non siamo riusciti a completare la richiesta.</p>
+                <button type="button" onclick="retryLastSearch()"
+                    class="inline-flex items-center gap-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 font-semibold text-sm px-5 py-2.5 rounded-xl transition-all cursor-pointer">
+                    Riprova
+                </button>
+            </div>
+        </section>
+
+        <!-- Stato: Disambiguazione ("Quale titolo stai cercando?") -->
+        <section id="disambiguationSection" class="hidden max-w-5xl mx-auto">
+            <div class="bg-surface-900/95 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/40">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-white/10">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-300 bg-indigo-500/15 border border-indigo-500/25 px-2.5 py-0.5 rounded-full mb-2">
+                            Più titoli trovati
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                            Quale titolo stai cercando per "<span id="disambigQueryLabel" class="text-brand-400"></span>"?
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Seleziona l'opera esatta per verificare la disponibilità sulle 6 piattaforme italiane.</p>
+                    </div>
+                    <button type="button" onclick="resetApp()" class="self-start sm:self-center text-xs font-medium text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-3.5 py-2 rounded-xl transition-colors cursor-pointer">
+                        Nuova ricerca
+                    </button>
+                </div>
+                <div id="disambiguationGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Schede di disambiguazione generate via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Area Risultati -->
+        <section id="resultSection" class="hidden max-w-5xl mx-auto">
+            <div class="bg-surface-900/95 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/40">
+                <!-- Pulsante torna alla disambiguazione -->
+                <div id="backToDisambigWrap" class="hidden mb-4">
+                    <button type="button" onclick="backToDisambiguation()"
+                        class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-brand-300 hover:text-brand-200 bg-brand-500/10 hover:bg-brand-500/20 border border-brand-500/25 px-3.5 py-1.5 rounded-xl transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                        </svg>
+                        <span id="backToDisambigLabel">Cambia titolo</span>
+                    </button>
+                </div>
+
+                <!-- Intestazione Titolo -->
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-6 border-b border-white/10">
+                    <div class="flex-1">
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span id="resType" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-500/20 text-brand-300 border border-brand-500/30">Serie TV</span>
+                            <span id="resYear" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-slate-300 border border-white/10">2023</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-slate-400 border border-white/10">🇮🇹 Italia</span>
+                            <span id="resAvailableSummary" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"></span>
+                        </div>
+                        <h2 id="resTitle" class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mb-2">Titolo</h2>
+                        <p id="resGenre" class="text-sm font-medium text-indigo-300 mb-3"></p>
+                        <p id="resSynopsis" class="text-slate-300 text-sm sm:text-base leading-relaxed"></p>
+                    </div>
+
+                    <a id="justWatchLink" href="#" target="_blank" rel="noopener noreferrer"
+                       class="shrink-0 inline-flex items-center justify-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                        </svg>
+                        Verifica su JustWatch IT
+                    </a>
+                </div>
+
+                <!-- Riepilogo a 6 Schede Piattaforme -->
+                <div class="mt-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Disponibilità sulle 6 piattaforme italiane</h3>
+                        <span id="filterHint" class="text-xs text-slate-500 hidden">Mostro le piattaforme selezionate</span>
+                    </div>
+                    <div id="platformCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- 6 schede generate via JS -->
+                    </div>
+                </div>
+
+                <!-- Fonti Verificate -->
+                <div id="sourcesContainer" class="hidden mt-7 pt-5 border-t border-white/10">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Fonti verificate
+                    </h4>
+                    <div id="sourcesList" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Nota informativa -->
+                <div class="mt-6 flex items-start gap-2.5 bg-white/[0.03] border border-white/5 rounded-xl p-3.5 text-xs text-slate-400">
+                    <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                    </svg>
+                    <p>I cataloghi streaming in Italia (incluso HBO Max e accordi partner con Sky/NOW) possono variare per scadenze di licenza. Usa i pulsanti <strong class="text-slate-300">Cerca su [Piattaforma]</strong> per confermare la disponibilità aggiornata.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cronologia Ricerche Recenti -->
+        <section id="historySection" class="hidden max-w-5xl mx-auto mt-10">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Ricerche recenti
+                </h3>
+                <button onclick="clearHistory()" class="text-xs text-slate-500 hover:text-rose-400 transition-colors cursor-pointer">Cancella cronologia</button>
+            </div>
+            <div id="historyList" class="flex flex-wrap gap-2"></div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-6 text-center text-xs text-slate-500 mt-auto">
+        <div class="max-w-6xl mx-auto px-4">
+            <p>DoveLoVedo &copy; 2026 — Ricerca streaming Italia su Netflix, NOW, Paramount+, Disney+, Apple TV+ e HBO Max.</p>
+        </div>
+    </footer>
+
+    <!-- Logica Applicativa -->
+    <script>
+        const apiKey = ""; // Fornita automaticamente dall'ambiente a runtime
+        const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const HISTORY_KEY = 'dovelovedo_it6_history_v1';
+
+        // Definizione delle 6 piattaforme italiane richieste
+        const PLATFORMS = [
+            {
+                id: 'netflix',
+                name: 'Netflix',
+                subtitle: 'Italia',
+                dot: 'bg-red-500',
+                badgeActive: 'bg-red-600/25 border-red-500/60 text-red-200 shadow-sm shadow-red-500/20',
+                cardBorder: 'border-red-500/35 hover:border-red-500/60',
+                cardGlow: 'bg-gradient-to-br from-red-600/10 to-transparent',
+                btnClass: 'bg-red-600/20 hover:bg-red-600/35 text-red-200 border-red-500/40',
+                searchUrl: (q) => `https://www.netflix.com/search?q=${encodeURIComponent(q)}`
+            },
+            {
+                id: 'now',
+                name: 'NOW',
+                subtitle: 'NOW TV Italia',
+                dot: 'bg-teal-400',
+                badgeActive: 'bg-teal-500/25 border-teal-400/60 text-teal-200 shadow-sm shadow-teal-500/20',
+                cardBorder: 'border-teal-500/35 hover:border-teal-400/60',
+                cardGlow: 'bg-gradient-to-br from-teal-500/10 to-transparent',
+                btnClass: 'bg-teal-500/20 hover:bg-teal-500/35 text-teal-200 border-teal-400/40',
+                searchUrl: (q) => `https://www.justwatch.com/it/cerca?q=${encodeURIComponent(q)}`
+            },
+            {
+                id: 'paramount',
+                name: 'Paramount+',
+                subtitle: 'Italia',
+                dot: 'bg-blue-500',
+                badgeActive: 'bg-blue-600/25 border-blue-500/60 text-blue-200 shadow-sm shadow-blue-500/20',
+                cardBorder: 'border-blue-500/35 hover:border-blue-400/60',
+                cardGlow: 'bg-gradient-to-br from-blue-600/10 to-transparent',
+                btnClass: 'bg-blue-600/20 hover:bg-blue-600/35 text-blue-200 border-blue-500/40',
+                searchUrl: (q) => `https://www.paramountplus.com/it/search/?q=${encodeURIComponent(q)}`
+            },
+            {
+                id: 'disney',
+                name: 'Disney+',
+                subtitle: 'Disney Channel',
+                dot: 'bg-indigo-400',
+                badgeActive: 'bg-indigo-600/30 border-indigo-400/60 text-indigo-100 shadow-sm shadow-indigo-500/20',
+                cardBorder: 'border-indigo-500/35 hover:border-indigo-400/60',
+                cardGlow: 'bg-gradient-to-br from-indigo-900/40 to-transparent',
+                btnClass: 'bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-100 border-indigo-400/40',
+                searchUrl: (q) => `https://www.disneyplus.com/it-it/search`
+            },
+            {
+                id: 'appletv',
+                name: 'Apple TV+',
+                subtitle: 'Italia',
+                dot: 'bg-slate-200',
+                badgeActive: 'bg-slate-200/20 border-slate-300/60 text-white shadow-sm shadow-white/10',
+                cardBorder: 'border-slate-400/35 hover:border-slate-300/60',
+                cardGlow: 'bg-gradient-to-br from-slate-300/10 to-transparent',
+                btnClass: 'bg-slate-200/15 hover:bg-slate-200/25 text-slate-100 border-slate-300/40',
+                searchUrl: (q) => `https://tv.apple.com/it/search?term=${encodeURIComponent(q)}`
+            },
+            {
+                id: 'hbomax',
+                name: 'HBO Max',
+                subtitle: 'Italia / Partner Sky',
+                dot: 'bg-purple-500',
+                badgeActive: 'bg-purple-600/30 border-purple-400/60 text-purple-100 shadow-sm shadow-purple-500/20',
+                cardBorder: 'border-purple-500/35 hover:border-purple-400/60',
+                cardGlow: 'bg-gradient-to-br from-purple-600/15 to-transparent',
+                btnClass: 'bg-purple-600/25 hover:bg-purple-600/40 text-purple-100 border-purple-400/40',
+                searchUrl: (q) => `https://www.justwatch.com/it/cerca?q=${encodeURIComponent(q)}`
+            }
+        ];
+
+        // Stato applicazione
+        let selectedType = 'Tutti';
+        let activePlatformIds = new Set(PLATFORMS.map(p => p.id));
+        let lastSearchParams = null;
+        let lastResultData = null;
+        let lastSources = [];
+        let disambiguationOptions = [];
+        let disambiguationQuery = '';
+        let autocompleteTimer = null;
+        let autocompleteAbortId = 0;
+
+        // Suggerimenti rapidi (include Gomorra per testare subito la disambiguazione)
+        const QUICK_SUGGESTIONS = [
+            { title: "Gomorra", type: "Tutti" },
+            { title: "Dune", type: "Tutti" },
+            { title: "Batman", type: "Tutti" },
+            { title: "The Last of Us", type: "Serie TV" },
+            { title: "Yellowstone", type: "Serie TV" },
+            { title: "Ted Lasso", type: "Serie TV" }
+        ];
+
+        // Elementi DOM
+        const searchForm = document.getElementById('searchForm');
+        const queryInput = document.getElementById('queryInput');
+        const clearInputBtn = document.getElementById('clearInputBtn');
+        const searchBtn = document.getElementById('searchBtn');
+        const loadingSection = document.getElementById('loadingSection');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const disambiguationSection = document.getElementById('disambiguationSection');
+        const disambiguationGrid = document.getElementById('disambiguationGrid');
+        const disambigQueryLabel = document.getElementById('disambigQueryLabel');
+        const backToDisambigWrap = document.getElementById('backToDisambigWrap');
+        const backToDisambigLabel = document.getElementById('backToDisambigLabel');
+        const autocompleteDropdown = document.getElementById('autocompleteDropdown');
+        const autocompleteList = document.getElementById('autocompleteList');
+        const errorSection = document.getElementById('errorSection');
+        const errorMessage = document.getElementById('errorMessage');
+        const resultSection = document.getElementById('resultSection');
+        const historySection = document.getElementById('historySection');
+        const historyList = document.getElementById('historyList');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPlatformFilters();
+            renderQuickChips();
+            renderHistory();
+            setupTypeFilters();
+
+            queryInput.addEventListener('input', () => {
+                const val = queryInput.value.trim();
+                clearInputBtn.classList.toggle('hidden', val.length === 0);
+                scheduleAutocomplete(val);
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!queryInput.contains(e.target) && !autocompleteDropdown.contains(e.target)) {
+                    hideAutocomplete();
+                }
+            });
+
+            searchForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                hideAutocomplete();
+                const query = queryInput.value.trim();
+                if (!query) return;
+                searchWithDisambiguation(query, selectedType);
+            });
+        });
+
+        // Gestione filtri tipologia
+        function setupTypeFilters() {
+            const buttons = document.querySelectorAll('.type-filter-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedType = btn.dataset.type;
+                    buttons.forEach(b => {
+                        const isActive = b.dataset.type === selectedType;
+                        b.className = isActive
+                            ? 'type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all bg-brand-500/20 text-brand-300 border border-brand-500/30 cursor-pointer'
+                            : 'type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent cursor-pointer';
+                    });
+                });
+            });
+        }
+
+        // Render chip selezionabili per le 6 piattaforme + toggle "Tutte le 6"
+        function renderPlatformFilters() {
+            const bar = document.getElementById('platformFilterBar');
+            const allSelected = activePlatformIds.size === PLATFORMS.length;
+
+            const allBtn = `
+                <button type="button" onclick="toggleAllPlatforms()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                        allSelected
+                            ? 'bg-white/15 border-white/40 text-white'
+                            : 'bg-surface-800/60 border-white/10 text-slate-400 hover:text-white hover:border-white/25'
+                    }">
+                    <span>Tutte le 6</span>
+                </button>
+            `;
+
+            const chips = PLATFORMS.map(p => {
+                const isActive = activePlatformIds.has(p.id);
+                return `
+                    <button type="button" onclick="togglePlatform('${p.id}')"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                            isActive
+                                ? p.badgeActive
+                                : 'bg-surface-800/40 border-white/5 text-slate-500 hover:text-slate-300 hover:border-white/15 opacity-70'
+                        }">
+                        <span class="w-2 h-2 rounded-full ${p.dot} ${isActive ? '' : 'opacity-40'}"></span>
+                        <span>${p.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            bar.innerHTML = allBtn + chips;
+            document.getElementById('activePlatformCount').textContent = `${activePlatformIds.size}/6 piattaforme`;
+
+            // Se ci sono già risultati visibili, aggiorna la griglia live
+            if (lastResultData && !resultSection.classList.contains('hidden')) {
+                renderResultCards(lastResultData);
+            }
+        }
+
+        function toggleAllPlatforms() {
+            if (activePlatformIds.size === PLATFORMS.length) {
+                // Mantiene comunque almeno 1 selezionata oppure riattiva tutte
+                activePlatformIds = new Set(['netflix']);
+            } else {
+                activePlatformIds = new Set(PLATFORMS.map(p => p.id));
+            }
+            renderPlatformFilters();
+        }
+
+        function togglePlatform(id) {
+            if (activePlatformIds.has(id)) {
+                if (activePlatformIds.size > 1) {
+                    activePlatformIds.delete(id);
+                }
+            } else {
+                activePlatformIds.add(id);
+            }
+            renderPlatformFilters();
+        }
+
+        // Suggerimenti rapidi
+        function renderQuickChips() {
+            const container = document.getElementById('quickChips');
+            container.innerHTML = QUICK_SUGGESTIONS.map(item => `
+                <button type="button" onclick="quickSearch('${item.title.replace(/'/g, "\\'")}', '${item.type}')"
+                    class="inline-flex items-center gap-1.5 text-xs sm:text-sm bg-surface-900 hover:bg-surface-800 text-slate-300 hover:text-white border border-white/10 hover:border-brand-500/40 px-3.5 py-1.5 rounded-full transition-all cursor-pointer">
+                    <span>${item.title}</span>
+                </button>
+            `).join('');
+        }
+
+        function quickSearch(title, type) {
+            hideAutocomplete();
+            queryInput.value = title;
+            clearInputBtn.classList.remove('hidden');
+            const targetBtn = document.querySelector(`.type-filter-btn[data-type="${type}"]`);
+            if (targetBtn) targetBtn.click();
+            searchWithDisambiguation(title, type);
+        }
+
+        function clearQuery() {
+            queryInput.value = '';
+            clearInputBtn.classList.add('hidden');
+            hideAutocomplete();
+            queryInput.focus();
+        }
+
+        function resetApp(e) {
+            if (e) e.preventDefault();
+            clearQuery();
+            hideAllStates();
+            lastResultData = null;
+            disambiguationOptions = [];
+            disambiguationQuery = '';
+        }
+
+        function hideAllStates() {
+            loadingSection.classList.add('hidden');
+            disambiguationSection.classList.add('hidden');
+            errorSection.classList.add('hidden');
+            resultSection.classList.add('hidden');
+        }
+
+        function hideAutocomplete() {
+            autocompleteDropdown.classList.add('hidden');
+        }
+
+        function retryLastSearch() {
+            if (lastSearchParams) {
+                if (lastSearchParams.exactOption) {
+                    performStreamingLookup(lastSearchParams.exactOption);
+                } else {
+                    searchWithDisambiguation(lastSearchParams.query, lastSearchParams.type);
+                }
+            }
+        }
+
+        function backToDisambiguation() {
+            if (disambiguationOptions.length > 0) {
+                hideAllStates();
+                disambiguationSection.classList.remove('hidden');
+            }
+        }
+
+        function getTypeBadgeClass(typeStr) {
+            const t = (typeStr || '').toLowerCase();
+            if (t.includes('serie')) return 'bg-indigo-500/20 text-indigo-300 border-indigo-500/35';
+            if (t.includes('mini')) return 'bg-purple-500/20 text-purple-300 border-purple-500/35';
+            if (t.includes('doc')) return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35';
+            return 'bg-sky-500/20 text-sky-300 border-sky-500/35';
+        }
+
+        // Autocomplete leggero durante la digitazione (debounce ~450ms)
+        function scheduleAutocomplete(val) {
+            clearTimeout(autocompleteTimer);
+            if (val.length < 2) {
+                hideAutocomplete();
+                return;
+            }
+            const currentId = ++autocompleteAbortId;
+            autocompleteList.innerHTML = `
+                <div class="px-4 py-3 text-xs text-slate-400 flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 animate-spin text-brand-400" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                    <span>Cerco opzioni per "${val}"...</span>
+                </div>
+            `;
+            autocompleteDropdown.classList.remove('hidden');
+
+            autocompleteTimer = setTimeout(async () => {
+                try {
+                    const options = await fetchCandidateTitles(val, selectedType, 5, false);
+                    if (currentId !== autocompleteAbortId) return;
+                    if (!options || options.length === 0) {
+                        hideAutocomplete();
+                        return;
+                    }
+                    autocompleteList.innerHTML = options.map((opt, idx) => `
+                        <button type="button" onclick="selectAutocompleteOption(${idx})"
+                            class="w-full px-4 py-2.5 text-left hover:bg-white/5 transition-colors flex items-center justify-between gap-3 cursor-pointer">
+                            <div class="min-w-0">
+                                <div class="text-sm font-semibold text-white truncate">${opt.title}</div>
+                                <div class="text-xs text-slate-400 truncate">${opt.shortDescription || opt.crew || ''}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getTypeBadgeClass(opt.type)}">${opt.type}</span>
+                                <span class="text-[11px] font-medium text-slate-400">${opt.year || ''}</span>
+                            </div>
+                        </button>
+                    `).join('');
+                    window._autocompleteOptions = options;
+                } catch {
+                    if (currentId === autocompleteAbortId) hideAutocomplete();
+                }
+            }, 450);
+        }
+
+        function selectAutocompleteOption(index) {
+            const opt = window._autocompleteOptions?.[index];
+            if (!opt) return;
+            hideAutocomplete();
+            queryInput.value = opt.title;
+            clearInputBtn.classList.remove('hidden');
+            disambiguationOptions = window._autocompleteOptions || [];
+            disambiguationQuery = opt.title;
+            performStreamingLookup(opt);
+        }
+
+        // Interrogazione Gemini per ottenere le opere candidate (disambiguazione)
+        async function fetchCandidateTitles(query, type, maxItems = 6, useSearchGrounding = true) {
+            const typeFilter = type === 'Tutti'
+                ? 'film, serie TV, miniserie, spin-off, docuserie, remake o adattamenti'
+                : `principalmente ${type}`;
+
+            const systemPrompt = `Sei un esperto di cinema e TV in Italia (anno 2026). Data una parola o titolo cercato dall'utente, restituisci tutte le principali opere corrispondenti (${typeFilter}), incluse omonimie, film vs serie TV, sequel/prequel rilevanti e spin-off famosi (es. per "Gomorra": il film 2008 di Garrone, "Gomorra - La serie" 2014-2021, "L'immortale" 2019, ecc.).
+
+Rispondi SEMPRE e SOLO con un array JSON valido (senza testo extra e senza markdown backtick) di massimo ${maxItems} oggetti ordinati per rilevanza, con questa struttura:
+[
+  {
+    "title": "Titolo ufficiale italiano",
+    "type": "Film" | "Serie TV" | "Miniserie" | "Documentario",
+    "year": "Anno o intervallo (es. 2008 o 2014–2021)",
+    "shortDescription": "Breve sinossi in 1 riga in italiano",
+    "crew": "Regista o cast principale (breve)"
+  }
+]`;
+
+            const payload = {
+                contents: [{ parts: [{ text: `Trova le principali opere corrispondenti a: "${query}" (filtro tipologia: ${type}).` }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+            if (useSearchGrounding) {
+                payload.tools = [{ google_search: {} }];
+            }
+
+            const result = await fetchWithRetry(GEMINI_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const rawText = result.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const cleanedText = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+            const arrStart = cleanedText.indexOf('[');
+            const arrEnd = cleanedText.lastIndexOf(']');
+            if (arrStart === -1 || arrEnd === -1) return [];
+            const parsed = JSON.parse(cleanedText.slice(arrStart, arrEnd + 1));
+            return Array.isArray(parsed) ? parsed : [];
+        }
+
+        // Flusso principale: prima disambigua, poi mostra griglia o va direttamente alle 6 piattaforme
+        async function searchWithDisambiguation(query, type) {
+            lastSearchParams = { query, type, exactOption: null };
+            disambiguationQuery = query;
+            hideAllStates();
+            loadingMessage.textContent = `Cerco i titoli corrispondenti a "${query}"...`;
+            loadingSection.classList.remove('hidden');
+            searchBtn.disabled = true;
+
+            try {
+                const options = await fetchCandidateTitles(query, type, 8, true);
+                disambiguationOptions = options;
+
+                if (options.length > 1) {
+                    renderDisambiguation(query, options);
+                } else if (options.length === 1) {
+                    await performStreamingLookup(options[0]);
+                } else {
+                    await performStreamingLookup({ title: query, type: type === 'Tutti' ? 'Film / Serie TV' : type, year: '' });
+                }
+            } catch (err) {
+                console.error(err);
+                errorMessage.textContent = 'Non siamo riusciti a cercare i titoli corrispondenti. Controlla la connessione o riprova.';
+                loadingSection.classList.add('hidden');
+                errorSection.classList.remove('hidden');
+            } finally {
+                searchBtn.disabled = false;
+            }
+        }
+
+        function renderDisambiguation(query, options) {
+            disambigQueryLabel.textContent = query;
+            disambiguationGrid.innerHTML = options.map((opt, idx) => `
+                <button type="button" onclick="selectDisambiguationOption(${idx})"
+                    class="group text-left bg-surface-800/60 hover:bg-surface-800 border border-white/10 hover:border-brand-500/50 rounded-2xl p-4 sm:p-5 transition-all cursor-pointer flex flex-col justify-between gap-3 shadow-sm hover:shadow-lg hover:shadow-brand-500/10">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${getTypeBadgeClass(opt.type)}">${opt.type}</span>
+                                <span class="text-xs font-medium text-slate-400">${opt.year || 'Anno N/D'}</span>
+                            </div>
+                            <span class="text-xs font-semibold text-brand-400 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                                Vedi piattaforme
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                                </svg>
+                            </span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-brand-200 transition-colors mb-1">${opt.title}</h3>
+                        <p class="text-xs sm:text-sm text-slate-300/90 line-clamp-2">${opt.shortDescription || ''}</p>
+                    </div>
+                    ${opt.crew ? `<p class="text-[11px] text-slate-400 border-t border-white/5 pt-2.5 truncate">${opt.crew}</p>` : ''}
+                </button>
+            `).join('');
+
+            loadingSection.classList.add('hidden');
+            disambiguationSection.classList.remove('hidden');
+        }
+
+        function selectDisambiguationOption(index) {
+            const opt = disambiguationOptions[index];
+            if (!opt) return;
+            performStreamingLookup(opt);
+        }
+
+        // Ricerca mirata sulle 6 piattaforme per l'opera esatta selezionata
+        async function performStreamingLookup(option) {
+            lastSearchParams = { query: option.title, type: option.type, exactOption: option };
+            hideAllStates();
+            loadingMessage.textContent = `Sto verificando "${option.title}" (${option.type}${option.year ? ', ' + option.year : ''}) sulle 6 piattaforme italiane...`;
+            loadingSection.classList.remove('hidden');
+            searchBtn.disabled = true;
+
+            const systemPrompt = `Sei un assistente esperto di streaming in Italia (anno 2026). Devi verificare con precisione la disponibilità attuale in ITALIA del titolo esatto richiesto esclusivamente sulle seguenti 6 piattaforme:
+1. Netflix (id: "netflix")
+2. NOW / NOW TV (id: "now")
+3. Paramount+ (id: "paramount")
+4. Disney+ / Disney Channel (id: "disney")
+5. Apple TV+ (id: "appletv")
+6. HBO Max Italia (id: "hbomax" — nota se il titolo è disponibile anche tramite canali partner come Sky/NOW)
+
+ISTRUZIONI DI RICERCA IMPORTANTI:
+- Prima di rispondere, esegui ricerche mirate usando Google Search su aggregatori italiani (es. "${option.title} dove vederlo streaming italia", "${option.title} justwatch italia", "${option.title} paramount+ netflix now").
+- Non rispondere "available": false in modo affrettato: controlla con attenzione gli snippet di JustWatch IT, Paramount+ Italia, ComingSoon, MYmovies e i cataloghi ufficiali. Molti classici e commedie italiane sono effettivamente in catalogo su Paramount+, Netflix o NOW.
+- Se un titolo è disponibile in abbonamento su Paramount+ (anche tramite canale Prime Video Paramount+ o Apple TV), imposta comunque "paramount": { "available": true, "mode": "Abbonamento" }.
+
+Rispondi SEMPRE e SOLO con un oggetto JSON valido (senza testo extra e senza markdown backtick) con questa esatta struttura:
+{
+  "title": "Titolo ufficiale",
+  "year": "Anno o intervallo anni",
+  "type": "Film" oppure "Serie TV" oppure "Miniserie" oppure "Documentario",
+  "genre": "Generi principali in italiano",
+  "synopsis": "Breve sinossi in italiano (massimo 2 frasi).",
+  "platforms": {
+    "netflix": { "available": true/false, "mode": "Abbonamento" | "Noleggio" | "Acquisto" | "Non disponibile", "note": "Nota breve facoltativa (es. stagioni disponibili)" },
+    "now": { "available": true/false, "mode": "...", "note": "..." },
+    "paramount": { "available": true/false, "mode": "...", "note": "..." },
+    "disney": { "available": true/false, "mode": "...", "note": "Specifica se include contenuti Disney Channel" },
+    "appletv": { "available": true/false, "mode": "...", "note": "Specifica se incluso in Apple TV+ o solo noleggio/acquisto su Apple TV" },
+    "hbomax": { "available": true/false, "mode": "...", "note": "Specifica se disponibile su HBO Max Italia e/o via Sky/NOW partner" }
+  }
+}`;
+
+            const exactDescriptor = `${option.title} (${option.type || ''}${option.year ? ', ' + option.year : ''})`;
+            const userPrompt = `Cerca su JustWatch Italia, ComingSoon, MYmovies e sui cataloghi ufficiali dove è attualmente disponibile in streaming in Italia "${option.title}" (${exactDescriptor}). Verifica in particolare Netflix, NOW / NOW TV, Paramount+, Disney+ / Disney Channel, Apple TV+ e HBO Max Italia. Restituisci esclusivamente il JSON richiesto.`;
+
+            try {
+                const payload = {
+                    contents: [{ parts: [{ text: userPrompt }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    tools: [{ google_search: {} }]
+                };
+
+                const result = await fetchWithRetry(GEMINI_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const candidate = result.candidates?.[0];
+                const rawText = candidate?.content?.parts?.[0]?.text;
+
+                if (!rawText) {
+                    throw new Error('Risposta vuota dal servizio di ricerca.');
+                }
+
+                const cleanedText = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+                const jsonStart = cleanedText.indexOf('{');
+                const jsonEnd = cleanedText.lastIndexOf('}');
+                if (jsonStart === -1 || jsonEnd === -1) {
+                    throw new Error('Formato JSON non valido.');
+                }
+                const data = JSON.parse(cleanedText.slice(jsonStart, jsonEnd + 1));
+
+                let sources = [];
+                const attributions = candidate?.groundingMetadata?.groundingAttributions;
+                if (Array.isArray(attributions)) {
+                    sources = attributions
+                        .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+                        .filter(s => s.uri && s.title);
+                }
+
+                lastResultData = data;
+                lastSources = sources;
+                renderResult(data, sources);
+                saveToHistory(data.title || option.title, data.type || option.type);
+            } catch (err) {
+                console.error(err);
+                errorMessage.textContent = 'Non siamo riusciti a completare la verifica in tempo reale. Controlla la connessione o riprova tra qualche istante.';
+                loadingSection.classList.add('hidden');
+                errorSection.classList.remove('hidden');
+            } finally {
+                searchBtn.disabled = false;
+            }
+        }
+
+        // Rendering completo dei risultati
+        function renderResult(data, sources) {
+            // Mostra il pulsante "Cambia titolo" se abbiamo più opzioni di disambiguazione
+            if (disambiguationOptions.length > 1) {
+                backToDisambigWrap.classList.remove('hidden');
+                backToDisambigLabel.textContent = `Vedi altre opzioni per "${disambiguationQuery}"`;
+            } else {
+                backToDisambigWrap.classList.add('hidden');
+            }
+
+            const title = data.title || 'Titolo sconosciuto';
+            document.getElementById('resTitle').textContent = title;
+            document.getElementById('resYear').textContent = data.year || 'N/D';
+            document.getElementById('resType').textContent = data.type || 'Titolo';
+            document.getElementById('resGenre').textContent = data.genre || '';
+            document.getElementById('resSynopsis').textContent = data.synopsis || 'Nessuna sinossi disponibile.';
+            document.getElementById('justWatchLink').href = `https://www.justwatch.com/it/cerca?q=${encodeURIComponent(title)}`;
+
+            // Conteggio disponibilità su tutte le 6
+            const availCount = PLATFORMS.filter(p => data.platforms?.[p.id]?.available).length;
+            const summaryBadge = document.getElementById('resAvailableSummary');
+            if (availCount > 0) {
+                summaryBadge.textContent = `Disponibile su ${availCount}/6`;
+                summaryBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+            } else {
+                summaryBadge.textContent = 'Non rilevato sulle 6';
+                summaryBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-700/40 text-slate-300 border border-white/10';
+            }
+
+            renderResultCards(data);
+
+            // Fonti verificate
+            const sourcesContainer = document.getElementById('sourcesContainer');
+            const sourcesList = document.getElementById('sourcesList');
+            if (sources && sources.length > 0) {
+                sourcesContainer.classList.remove('hidden');
+                sourcesList.innerHTML = sources.slice(0, 6).map(s => `
+                    <a href="${s.uri}" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-brand-300 bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-1.5 rounded-lg transition-colors truncate max-w-[260px]">
+                        <svg class="w-3 h-3 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                        </svg>
+                        <span class="truncate">${s.title}</span>
+                    </a>
+                `).join('');
+            } else {
+                sourcesContainer.classList.add('hidden');
+            }
+
+            loadingSection.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+        }
+
+        // Rendering delle 6 schede piattaforma (filtrate dai chip attivi)
+        function renderResultCards(data) {
+            const title = data.title || '';
+            const grid = document.getElementById('platformCardsGrid');
+            const filterHint = document.getElementById('filterHint');
+
+            const platformsToShow = PLATFORMS.filter(p => activePlatformIds.has(p.id));
+            filterHint.classList.toggle('hidden', platformsToShow.length === PLATFORMS.length);
+
+            grid.innerHTML = platformsToShow.map(p => {
+                const info = data.platforms?.[p.id] || { available: false, mode: 'Non disponibile', note: '' };
+                const isAvailable = Boolean(info.available);
+                const modeLabel = info.mode || (isAvailable ? 'Disponibile' : 'Non rilevato');
+
+                let modePillClass = 'bg-slate-800 text-slate-400 border-white/10';
+                if (isAvailable) {
+                    const lowerMode = modeLabel.toLowerCase();
+                    if (lowerMode.includes('abbonamento')) {
+                        modePillClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35';
+                    } else if (lowerMode.includes('noleggio')) {
+                        modePillClass = 'bg-sky-500/20 text-sky-300 border-sky-500/35';
+                    } else if (lowerMode.includes('acquisto')) {
+                        modePillClass = 'bg-purple-500/20 text-purple-300 border-purple-500/35';
+                    } else {
+                        modePillClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35';
+                    }
+                }
+
+                const noteText = info.note && info.note.trim().length > 0
+                    ? info.note
+                    : (isAvailable ? 'Disponibile sul catalogo italiano.' : 'Non risulta attualmente nel catalogo italiano.');
+
+                return `
+                    <article class="flex flex-col justify-between rounded-2xl border p-4 sm:p-5 transition-all ${
+                        isAvailable
+                            ? `${p.cardBorder} ${p.cardGlow}`
+                            : 'border-white/5 bg-surface-800/40 opacity-75 hover:opacity-100'
+                    }">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-3 h-3 rounded-full shrink-0 ${p.dot} ${isAvailable ? 'shadow-md' : 'opacity-40'}"></span>
+                                    <div>
+                                        <h4 class="text-base font-bold text-white leading-tight">${p.name}</h4>
+                                        <span class="text-[11px] text-slate-400">${p.subtitle}</span>
+                                    </div>
+                                </div>
+                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border whitespace-nowrap ${modePillClass}">
+                                    ${isAvailable ? modeLabel : 'Non disponibile'}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-300/90 leading-relaxed mb-4 min-h-[34px]">
+                                ${noteText}
+                            </p>
+                        </div>
+
+                        <a href="${p.searchUrl(title)}" target="_blank" rel="noopener noreferrer"
+                           class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border transition-all ${
+                               isAvailable
+                                   ? p.btnClass
+                                   : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
+                           }">
+                            <span>Cerca su ${p.name}</span>
+                            <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                            </svg>
+                        </a>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Gestione cronologia in localStorage
+        function getHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveToHistory(title, type) {
+            let history = getHistory();
+            history = history.filter(item => item.title.toLowerCase() !== title.toLowerCase());
+            history.unshift({ title, type });
+            history = history.slice(0, 8);
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = getHistory();
+            if (history.length === 0) {
+                historySection.classList.add('hidden');
+                return;
+            }
+            historySection.classList.remove('hidden');
+            historyList.innerHTML = history.map(item => `
+                <button type="button" onclick="quickSearch('${item.title.replace(/'/g, "\\'")}', '${item.type || 'Tutti'}')"
+                    class="inline-flex items-center gap-2 text-xs bg-surface-900 hover:bg-surface-800 text-slate-300 hover:text-white border border-white/10 px-3 py-1.5 rounded-xl transition-colors cursor-pointer">
+                    <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                    </svg>
+                    <span>${item.title}</span>
+                </button>
+            `).join('');
+        }
+
+        function clearHistory() {
+            localStorage.removeItem(HISTORY_KEY);
+            renderHistory();
+        }
+
+        // Helper fetch con retry automatico
+        async function fetchWithRetry(url, options, maxRetries = 2) {
+            let lastError;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    lastError = err;
+                    if (attempt < maxRetries) {
+                        await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
+                    }
+                }
+            }
+            throw lastError;
+        }
+    </script>
+</body>
+</html>
