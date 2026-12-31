@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DoveLoVedo — Streaming Italia (Netflix, NOW, Paramount+, Disney+, Apple TV+, HBO Max)</title>
+    <title>DoveLoVedo — Streaming Italia (Netflix, NOW TV, Paramount+, Disney+, Apple TV+, HBO Max)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,8 +114,9 @@
             <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
                 Dove lo vedo in <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 via-indigo-300 to-purple-400">Italia</span>?
             </h1>
-            <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mb-8">
-                Controlla in tempo reale la disponibilità di film e serie TV su <strong class="text-slate-200">Netflix</strong>, <strong class="text-slate-200">NOW</strong>, <strong class="text-slate-200">Paramount+</strong>, <strong class="text-slate-200">Disney+</strong>, <strong class="text-slate-200">Apple TV+</strong> e <strong class="text-slate-200">HBO Max</strong>.
+            <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mb-8 leading-relaxed">
+                Controlla in tempo reale la disponibilità di film e serie TV su<br>
+                <strong class="text-slate-200">Netflix, NOW TV, Paramount+, Disney+, Apple TV+ e HBO Max</strong>
             </p>
 
             <form id="searchForm" class="bg-surface-900/90 border border-white/10 rounded-2xl p-2.5 sm:p-3 shadow-2xl shadow-black/50 backdrop-blur-sm">
@@ -267,7 +268,7 @@
 
     <footer class="border-t border-white/5 py-6 text-center text-xs text-slate-500 mt-auto">
         <div class="max-w-6xl mx-auto px-4">
-            <p>DoveLoVedo &copy; 2026 — Ricerca streaming Italia su Netflix, NOW, Paramount+, Disney+, Apple TV+ e HBO Max.</p>
+            <p>DoveLoVedo &copy; 2026 — Ricerca streaming Italia su Netflix, NOW TV, Paramount+, Disney+, Apple TV+ e HBO Max.</p>
         </div>
     </footer>
 
@@ -333,7 +334,7 @@
 
         const PLATFORMS = [
             { id: 'netflix', name: 'Netflix', subtitle: 'Italia', dot: 'bg-red-500', badgeActive: 'bg-red-600/25 border-red-500/60 text-red-200', cardBorder: 'border-red-500/35', cardGlow: 'bg-gradient-to-br from-red-600/10 to-transparent', btnClass: 'bg-red-600/20 text-red-200 border-red-500/40', searchUrl: (q) => `https://www.netflix.com/search?q=${encodeURIComponent(q)}` },
-            { id: 'now', name: 'NOW', subtitle: 'NOW TV Italia', dot: 'bg-teal-400', badgeActive: 'bg-teal-500/25 border-teal-400/60 text-teal-200', cardBorder: 'border-teal-500/35', cardGlow: 'bg-gradient-to-br from-teal-500/10 to-transparent', btnClass: 'bg-teal-500/20 text-teal-200 border-teal-400/40', searchUrl: (q) => `https://www.nowtv.it/watch/search?q=${encodeURIComponent(q)}` },
+            { id: 'now', name: 'NOW TV', subtitle: 'Italia', dot: 'bg-teal-400', badgeActive: 'bg-teal-500/25 border-teal-400/60 text-teal-200', cardBorder: 'border-teal-500/35', cardGlow: 'bg-gradient-to-br from-teal-500/10 to-transparent', btnClass: 'bg-teal-500/20 text-teal-200 border-teal-400/40', searchUrl: (q) => `https://www.nowtv.it/watch/search?q=${encodeURIComponent(q)}` },
             { id: 'paramount', name: 'Paramount+', subtitle: 'Italia', dot: 'bg-blue-500', badgeActive: 'bg-blue-600/25 border-blue-500/60 text-blue-200', cardBorder: 'border-blue-500/35', cardGlow: 'bg-gradient-to-br from-blue-600/10 to-transparent', btnClass: 'bg-blue-600/20 text-blue-200 border-blue-500/40', searchUrl: (q) => `https://www.paramountplus.com/it/search/?q=${encodeURIComponent(q)}` },
             { id: 'disney', name: 'Disney+', subtitle: 'Italia', dot: 'bg-indigo-400', badgeActive: 'bg-indigo-600/30 border-indigo-400/60 text-indigo-100', cardBorder: 'border-indigo-500/35', cardGlow: 'bg-gradient-to-br from-indigo-900/40 to-transparent', btnClass: 'bg-indigo-600/25 text-indigo-100 border-indigo-400/40', searchUrl: () => `https://www.disneyplus.com/it-it/search` },
             { id: 'appletv', name: 'Apple TV+', subtitle: 'Italia', dot: 'bg-slate-200', badgeActive: 'bg-slate-200/20 border-slate-300/60 text-white', cardBorder: 'border-slate-400/35', cardGlow: 'bg-gradient-to-br from-slate-300/10 to-transparent', btnClass: 'bg-slate-200/15 text-slate-100 border-slate-300/40', searchUrl: (q) => `https://tv.apple.com/it/search?term=${encodeURIComponent(q)}` },
@@ -557,7 +558,6 @@
                     seen.add(key);
                     unique.push(item);
                 }
-                // Ordina per numero di voti (vote_count) così emergono subito i film storici più iconici
                 unique.sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0) || (b.popularity || 0) - (a.popularity || 0));
 
                 const options = unique
