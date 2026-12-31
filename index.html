@@ -152,6 +152,7 @@
                             <button type="button" data-type="Tutti" class="type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all bg-brand-500/20 text-brand-300 border border-brand-500/30 cursor-pointer">Tutti</button>
                             <button type="button" data-type="Film" class="type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent cursor-pointer">Film</button>
                             <button type="button" data-type="Serie TV" class="type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent cursor-pointer">Serie TV</button>
+                            <button type="button" data-type="Documentari" class="type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent cursor-pointer">Documentari</button>
                         </div>
                         <div class="flex items-center gap-2 text-xs text-slate-400">
                             <span>🇮🇹 Italia</span>
@@ -451,6 +452,84 @@
         function resetApp(e) { if (e) e.preventDefault(); clearQuery(); hideAllStates(); lastResultData = null; }
         function hideAllStates() { [loadingSection, disambiguationSection, errorSection, resultSection].forEach(el => el.classList.add('hidden')); }
         function hideAutocomplete() { autocompleteDropdown.classList.add('hidden'); }
+        function scheduleAutocomplete(val) {
+            clearTimeout(autocompleteTimer);
+            if (!val || val.length < 2) {
+                hideAutocomplete();
+                return;
+            }
+            autocompleteTimer = setTimeout(() => runAutocomplete(val), 280);
+        }
+
+        async function runAutocomplete(val) {
+            const currentId = ++autocompleteAbortId;
+            try {
+                const res = await fetchWithRetry(WORKER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'search', query: val, type: selectedType })
+                });
+                if (currentId !== autocompleteAbortId) return;
+                const results = Array.isArray(res.results) ? res.results.slice(0, 10) : [];
+                if (!results.length) {
+                    hideAutocomplete();
+                    return;
+                }
+
+                window._acItems = results;
+                autocompleteList.innerHTML = results.map((item, idx) => {
+                    const isMovie = item.media_type === 'movie';
+                    const isTv = item.media_type === 'tv';
+                    const isPerson = item.media_type === 'person';
+                    const title = isMovie ? (item.title || item.original_title) : (item.name || item.original_name);
+                    const safeTitle = String(title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const year = isMovie ? (item.release_date || '').slice(0, 4) : (isTv ? (item.first_air_date || '').slice(0, 4) : '');
+                    const label = isMovie ? 'Film' : (isTv ? 'Serie TV' : (isPerson ? 'Persone' : ''));
+                    const icon = isMovie
+                        ? `<svg class="w-4 h-4 text-brand-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 10h18M3 14h18"/></svg>`
+                        : (isTv
+                            ? `<svg class="w-4 h-4 text-purple-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`
+                            : `<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.1a7.5 7.5 0 0115 0"/></svg>`);
+
+                    return `<button type="button" onclick="selectAutocompleteItem(${idx})" class="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white/5 transition-colors cursor-pointer">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${icon}
+                            <span class="text-sm text-white truncate"><strong class="font-semibold">${safeTitle}</strong>${label ? ` <span class="text-slate-400 font-normal">in ${label}</span>` : ''}</span>
+                        </div>
+                        ${year ? `<span class="text-xs text-slate-500 shrink-0">${year}</span>` : ''}
+                    </button>`;
+                }).join('');
+                autocompleteDropdown.classList.remove('hidden');
+            } catch {
+                if (currentId === autocompleteAbortId) hideAutocomplete();
+            }
+        }
+
+        function selectAutocompleteItem(idx) {
+            const item = (window._acItems || [])[idx];
+            if (!item) return;
+            hideAutocomplete();
+            if (item.media_type === 'movie' || item.media_type === 'tv') {
+                const isMovie = item.media_type === 'movie';
+                const rawDate = isMovie ? item.release_date : item.first_air_date;
+                const option = {
+                    id: item.id,
+                    mediaType: isMovie ? 'movie' : 'tv',
+                    title: isMovie ? (item.title || item.original_title) : (item.name || item.original_name),
+                    type: isMovie ? 'Film' : 'Serie TV',
+                    year: rawDate ? rawDate.slice(0, 4) : '',
+                    shortDescription: item.overview ? (item.overview.slice(0, 140) + (item.overview.length > 140 ? '…' : '')) : ''
+                };
+                queryInput.value = option.title;
+                clearInputBtn.classList.remove('hidden');
+                performStreamingLookup(option);
+            } else {
+                const name = item.name || item.original_name || '';
+                queryInput.value = name;
+                clearInputBtn.classList.remove('hidden');
+                searchWithDisambiguation(name, selectedType);
+            }
+        }
         function retryLastSearch() { if (lastSearchParams) lastSearchParams.exactOption ? performStreamingLookup(lastSearchParams.exactOption) : searchWithDisambiguation(lastSearchParams.query, lastSearchParams.type); }
         async function fetchCandidateTitles(query, type, maxItems = 8) {
             const res = await fetchWithRetry(WORKER_URL, {
@@ -463,6 +542,11 @@
                 .filter(item => {
                     if (type === 'Film') return item.media_type === 'movie';
                     if (type === 'Serie TV') return item.media_type === 'tv';
+                    if (type === 'Documentari') {
+                        return (item.media_type === 'movie' || item.media_type === 'tv') &&
+                            Array.isArray(item.genre_ids) &&
+                            item.genre_ids.includes(99);
+                    }
                     return item.media_type === 'movie' || item.media_type === 'tv';
                 })
                 .slice(0, maxItems)
