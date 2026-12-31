@@ -452,44 +452,32 @@
         function hideAllStates() { [loadingSection, disambiguationSection, errorSection, resultSection].forEach(el => el.classList.add('hidden')); }
         function hideAutocomplete() { autocompleteDropdown.classList.add('hidden'); }
         function retryLastSearch() { if (lastSearchParams) lastSearchParams.exactOption ? performStreamingLookup(lastSearchParams.exactOption) : searchWithDisambiguation(lastSearchParams.query, lastSearchParams.type); }
-        function backToDisambiguation() { if (disambiguationOptions.length > 0) { hideAllStates(); disambiguationSection.classList.remove('hidden'); } }
-
-        function scheduleAutocomplete(val) {
-            clearTimeout(autocompleteTimer);
-            if (val.length < 2 || !hasWorkerOrKey()) { hideAutocomplete(); return; }
-            const currentId = ++autocompleteAbortId;
-            autocompleteTimer = setTimeout(async () => {
-                try {
-                    const options = await fetchCandidateTitles(val, selectedType, 5, false);
-                    if (currentId !== autocompleteAbortId || !options.length) { hideAutocomplete(); return; }
-                    window._autocompleteOptions = options;
-                    autocompleteList.innerHTML = options.map((opt, idx) =>
-                        `<button type="button" onclick="selectAutocompleteOption(${idx})" class="w-full px-4 py-2.5 text-left hover:bg-white/5 flex items-center justify-between gap-3 cursor-pointer"><div><div class="text-sm font-semibold text-white">${opt.title}</div><div class="text-xs text-slate-400">${opt.shortDescription || ''}</div></div><span class="text-[11px] text-slate-400">${opt.type} • ${opt.year || ''}</span></button>`
-                    ).join('');
-                    autocompleteDropdown.classList.remove('hidden');
-                } catch { hideAutocomplete(); }
-            }, 450);
-        }
-
-        function selectAutocompleteOption(idx) {
-            const opt = window._autocompleteOptions?.[idx];
-            if (!opt) return;
-            hideAutocomplete();
-            queryInput.value = opt.title;
-            disambiguationOptions = window._autocompleteOptions || [];
-            disambiguationQuery = opt.title;
-            performStreamingLookup(opt);
-        }
-
-        async function fetchCandidateTitles(query, type, maxItems = 6, useSearchGrounding = true) {
-            const payload = {
-                contents: [{ parts: [{ text: `Trova le principali opere corrispondenti a: "${query}" (filtro: ${type}). Rispondi SOLO con array JSON di max ${maxItems} oggetti: [{"title":"","type":"Film|Serie TV|Miniserie","year":"","shortDescription":"","crew":""}]` }] }]
-            };
-            if (useSearchGrounding) payload.tools = [{ google_search: {} }];
-            const res = await fetchWithRetry(getGeminiUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-            const raw = res.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            const s = raw.indexOf('['), e = raw.lastIndexOf(']');
-            return (s !== -1 && e !== -1) ? JSON.parse(raw.slice(s, e + 1)) : [];
+        async function fetchCandidateTitles(query, type, maxItems = 8) {
+            const res = await fetchWithRetry(WORKER_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'search', query, type })
+            });
+            const results = Array.isArray(res.results) ? res.results : [];
+            return results
+                .filter(item => {
+                    if (type === 'Film') return item.media_type === 'movie';
+                    if (type === 'Serie TV') return item.media_type === 'tv';
+                    return item.media_type === 'movie' || item.media_type === 'tv';
+                })
+                .slice(0, maxItems)
+                .map(item => {
+                    const isMovie = item.media_type === 'movie';
+                    const rawDate = isMovie ? item.release_date : item.first_air_date;
+                    return {
+                        id: item.id,
+                        mediaType: isMovie ? 'movie' : 'tv',
+                        title: isMovie ? (item.title || item.original_title) : (item.name || item.original_name),
+                        type: isMovie ? 'Film' : 'Serie TV',
+                        year: rawDate ? rawDate.slice(0, 4) : '',
+                        shortDescription: item.overview ? (item.overview.slice(0, 140) + (item.overview.length > 140 ? '…' : '')) : ''
+                    };
+                });
         }
 
         async function searchWithDisambiguation(query, type) {
@@ -506,7 +494,7 @@
             loadingSection.classList.remove('hidden');
             searchBtn.disabled = true;
             try {
-                const options = await fetchCandidateTitles(query, type, 8, true);
+                const options = await fetchCandidateTitles(query, type, 8);
                 disambiguationOptions = options;
                 if (options.length > 1) {
                     disambigQueryLabel.textContent = query;
@@ -536,19 +524,62 @@
             loadingSection.classList.remove('hidden');
             searchBtn.disabled = true;
             try {
-                const prompt = `Verifica in ITALIA la disponibilità attuale di "${option.title}" (${option.type || ''} ${option.year || ''}) su Netflix, NOW, Paramount+, Disney+ (Disney Channel), Apple TV+ e HBO Max. Rispondi SOLO con JSON: {"title":"","year":"","type":"","genre":"","synopsis":"","platforms":{"netflix":{"available":false,"mode":"Non disponibile","note":""},"now":{"available":false,"mode":"Non disponibile","note":""},"paramount":{"available":false,"mode":"Non disponibile","note":""},"disney":{"available":false,"mode":"Non disponibile","note":""},"appletv":{"available":false,"mode":"Non disponibile","note":""},"hbomax":{"available":false,"mode":"Non disponibile","note":""}}}`;
-                const res = await fetchWithRetry(getGeminiUrl(), {
+                const mediaType = option.mediaType || (option.type === 'Film' ? 'movie' : 'tv');
+                const res = await fetchWithRetry(WORKER_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] })
+                    body: JSON.stringify({ action: 'details', id: option.id, mediaType })
                 });
-                const raw = res.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
-                const data = JSON.parse(raw.slice(s, e + 1));
-                const sources = (res.candidates?.[0]?.groundingMetadata?.groundingAttributions || []).map(a => ({ uri: a.web?.uri, title: a.web?.title })).filter(x => x.uri && x.title);
+
+                const itProviders = res['watch/providers']?.results?.IT || {};
+                const flatrate = itProviders.flatrate || [];
+                const rent = itProviders.rent || [];
+                const buy = itProviders.buy || [];
+                const free = [...(itProviders.free || []), ...(itProviders.ads || [])];
+
+                const matchers = {
+                    netflix: (n) => n.includes('netflix'),
+                    now: (n) => n === 'now' || n.includes('now tv') || n.includes('sky go'),
+                    paramount: (n) => n.includes('paramount'),
+                    disney: (n) => n.includes('disney'),
+                    appletv: (n) => n.includes('apple tv'),
+                    hbomax: (n) => n.includes('hbo max') || n === 'max'
+                };
+
+                const platforms = {};
+                PLATFORMS.forEach(p => {
+                    const m = matchers[p.id];
+                    const inFlat = flatrate.find(x => m((x.provider_name || '').toLowerCase()));
+                    const inFree = free.find(x => m((x.provider_name || '').toLowerCase()));
+                    const inRent = rent.find(x => m((x.provider_name || '').toLowerCase()));
+                    const inBuy = buy.find(x => m((x.provider_name || '').toLowerCase()));
+
+                    if (inFlat) {
+                        platforms[p.id] = { available: true, mode: 'Abbonamento', note: `Incluso su ${inFlat.provider_name} (Italia).` };
+                    } else if (inFree) {
+                        platforms[p.id] = { available: true, mode: 'Gratis / Ads', note: `Disponibile su ${inFree.provider_name}.` };
+                    } else if (inRent || inBuy) {
+                        const mode = (inRent && inBuy) ? 'Noleggio / Acquisto' : (inRent ? 'Noleggio' : 'Acquisto');
+                        platforms[p.id] = { available: true, mode, note: `Disponibile a ${mode.toLowerCase()} su ${(inRent || inBuy).provider_name}.` };
+                    } else {
+                        platforms[p.id] = { available: false, mode: 'Non disponibile', note: 'Non rilevato nel catalogo italiano.' };
+                    }
+                });
+
+                const isMovie = mediaType === 'movie';
+                const rawDate = isMovie ? res.release_date : res.first_air_date;
+                const data = {
+                    title: isMovie ? (res.title || option.title) : (res.name || option.title),
+                    year: rawDate ? rawDate.slice(0, 4) : (option.year || 'N/D'),
+                    type: isMovie ? 'Film' : 'Serie TV',
+                    genre: (res.genres || []).map(g => g.name).join(', '),
+                    synopsis: res.overview || option.shortDescription || '',
+                    platforms
+                };
+                const sources = itProviders.link ? [{ uri: itProviders.link, title: 'TMDB / JustWatch Italia' }] : [];
                 lastResultData = data;
                 renderResult(data, sources);
-                saveToHistory(data.title || option.title, data.type || option.type);
+                saveToHistory(data.title, data.type);
             } catch {
                 errorMessage.textContent = 'Non siamo riusciti a completare la verifica. Controlla il Worker o riprova.';
                 loadingSection.classList.add('hidden');
@@ -607,7 +638,7 @@
         }
         function clearHistory() { localStorage.removeItem(HISTORY_KEY); renderHistory(); }
 
-        async function fetchWithRetry(url, options, maxRetries = 1) {
+        async function fetchWithRetry(url, options, maxRetries = 0) {
             let lastErr;
             for (let i = 0; i <= maxRetries; i++) {
                 try {
