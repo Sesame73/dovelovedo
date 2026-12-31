@@ -161,7 +161,7 @@
                             <span id="activePlatformCount" class="text-slate-300 font-medium">6/6 piattaforme</span>
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 px-1 pb-1" id="platformFilterBar"></div>
+                    <div class="flex flex-wrap items-center gap-2 px-1 pb-1" id="platformFilterBar" aria-label="Indicatori piattaforme"></div>
                 </div>
             </form>
         </section>
@@ -410,16 +410,35 @@
         }
 
         function renderPlatformFilters() {
+            // Trasforma la barra in indicatori di stato non cliccabili (senza "Tutte le 6")
             const bar = document.getElementById('platformFilterBar');
-            const allSelected = activePlatformIds.size === PLATFORMS.length;
-            const allBtn = `<button type="button" onclick="toggleAllPlatforms()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${allSelected ? 'bg-white/15 border-white/40 text-white' : 'bg-surface-800/60 border-white/10 text-slate-400'}">Tutte le 6</button>`;
+            const availableMap = lastResultData?.platforms || null;
+            const hasResult = Boolean(availableMap && !resultSection.classList.contains('hidden'));
+
             const chips = PLATFORMS.map(p => {
-                const isActive = activePlatformIds.has(p.id);
-                return `<button type="button" onclick="togglePlatform('${p.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${isActive ? p.badgeActive : 'bg-surface-800/40 border-white/5 text-slate-500 opacity-70'}"><span class="w-2 h-2 rounded-full ${p.dot}"></span><span>${p.name}</span></button>`;
+                const isAvail = hasResult && Boolean(availableMap[p.id]?.available);
+                const stateClass = hasResult
+                    ? (isAvail
+                        ? `${p.badgeActive} ring-1 ring-emerald-400/60 shadow-sm opacity-100`
+                        : 'bg-surface-800/35 border-white/5 text-slate-500 opacity-40')
+                    : 'bg-surface-800/50 border-white/10 text-slate-400 opacity-75';
+
+                return `<span data-platform-indicator="${p.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border select-none pointer-events-none transition-all ${stateClass}"><span class="w-2 h-2 rounded-full ${p.dot}"></span><span>${p.name}</span>${isAvail ? '<span class="text-emerald-300 font-bold">✓</span>' : ''}</span>`;
             }).join('');
-            bar.innerHTML = allBtn + chips;
-            document.getElementById('activePlatformCount').textContent = `${activePlatformIds.size}/6 piattaforme`;
-            if (lastResultData && !resultSection.classList.contains('hidden')) renderResultCards(lastResultData);
+
+            bar.innerHTML = chips;
+            const availCount = hasResult ? PLATFORMS.filter(p => availableMap[p.id]?.available).length : PLATFORMS.length;
+            document.getElementById('activePlatformCount').textContent = hasResult
+                ? `${availCount}/${PLATFORMS.length} disponibili`
+                : '6/6 piattaforme';
+        }
+
+        function toggleAllPlatforms() {
+            // Disabilitato: i badge delle piattaforme sono solo indicatori di risultato
+        }
+
+        function togglePlatform() {
+            // Disabilitato: i badge delle piattaforme sono solo indicatori di risultato
         }
 
         function toggleAllPlatforms() {
@@ -739,6 +758,7 @@
                 const sources = itProviders.link ? [{ uri: itProviders.link, title: 'TMDB / JustWatch Italia' }] : [];
                 lastResultData = data;
                 renderResult(data, sources);
+                renderPlatformFilters();
                 saveToHistory(data.title, data.type);
             } catch {
                 errorMessage.textContent = 'Non siamo riusciti a completare la verifica. Controlla il Worker o riprova.';
@@ -781,10 +801,10 @@
         }
 
         function renderResultCards(data) {
-            const platformsToShow = PLATFORMS
-                .filter(p => activePlatformIds.has(p.id))
+            // Mostra sempre tutte le 6 piattaforme, ordinando prima quelle disponibili
+            const platformsToShow = [...PLATFORMS]
                 .sort((a, b) => Number(Boolean(data.platforms?.[b.id]?.available)) - Number(Boolean(data.platforms?.[a.id]?.available)));
-            document.getElementById('filterHint').classList.toggle('hidden', platformsToShow.length === PLATFORMS.length);
+            document.getElementById('filterHint').classList.add('hidden');
             document.getElementById('platformCardsGrid').innerHTML = platformsToShow.map(p => {
                 const info = data.platforms?.[p.id] || { available: false, mode: 'Non disponibile', note: '' };
                 const isAvail = Boolean(info.available);
