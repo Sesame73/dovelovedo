@@ -64,11 +64,11 @@
 
             <div class="flex items-center gap-2">
                 <button type="button" onclick="openApiModal()" id="apiKeyBtn"
-                    class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-all cursor-pointer bg-amber-500/15 text-amber-300 border-amber-500/35 hover:bg-amber-500/25">
+                    class="hidden items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-all cursor-pointer bg-amber-500/15 text-amber-300 border-amber-500/35 hover:bg-amber-500/25">
                     <span>🔑</span>
                     <span id="apiKeyBtnLabel">Imposta API Key</span>
                 </button>
-                <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span>6 Piattaforme Live</span>
                 </span>
@@ -189,7 +189,7 @@
                 <h3 class="text-lg font-bold text-white mb-2">Qualcosa è andato storto</h3>
                 <p id="errorMessage" class="text-sm text-rose-200/80 mb-6">Non siamo riusciti a completare la richiesta.</p>
                 <div class="flex items-center justify-center gap-3">
-                    <button type="button" onclick="openApiModal()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 font-semibold text-sm px-4 py-2.5 rounded-xl cursor-pointer">
+                    <button type="button" onclick="openApiModal()" class="hidden bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 font-semibold text-sm px-4 py-2.5 rounded-xl cursor-pointer">
                         Imposta API Key
                     </button>
                     <button type="button" onclick="retryLastSearch()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 font-semibold text-sm px-5 py-2.5 rounded-xl cursor-pointer">
@@ -271,6 +271,7 @@
     </footer>
 
     <script>
+        const WORKER_URL = 'https://dovelovedo-proxy.marcovers777.workers.dev';
         const API_KEY_STORAGE = 'dovelovedo_gemini_api_key_v1';
         const HISTORY_KEY = 'dovelovedo_it6_history_v1';
         const EMBEDDED_API_KEY = "";
@@ -279,16 +280,29 @@
             return (localStorage.getItem(API_KEY_STORAGE) || EMBEDDED_API_KEY || '').trim();
         }
 
+        function hasWorkerOrKey() {
+            return Boolean(WORKER_URL && WORKER_URL.startsWith('http')) || Boolean(getApiKey());
+        }
+
         function getGeminiUrl() {
+            if (WORKER_URL && WORKER_URL.startsWith('http')) {
+                return WORKER_URL;
+            }
             return `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(getApiKey())}`;
         }
 
         function updateApiKeyUI() {
-            const hasKey = Boolean(getApiKey());
             const btn = document.getElementById('apiKeyBtn');
-            const label = document.getElementById('apiKeyBtnLabel');
             const banner = document.getElementById('apiKeyBanner');
-
+            if (WORKER_URL && WORKER_URL.startsWith('http')) {
+                btn.classList.add('hidden');
+                banner.classList.add('hidden');
+                return;
+            }
+            const hasKey = Boolean(getApiKey());
+            const label = document.getElementById('apiKeyBtnLabel');
+            btn.classList.remove('hidden');
+            btn.classList.add('inline-flex');
             if (hasKey) {
                 label.textContent = 'API Key OK';
                 btn.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-all cursor-pointer bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25';
@@ -442,7 +456,7 @@
 
         function scheduleAutocomplete(val) {
             clearTimeout(autocompleteTimer);
-            if (val.length < 2 || !getApiKey()) { hideAutocomplete(); return; }
+            if (val.length < 2 || !hasWorkerOrKey()) { hideAutocomplete(); return; }
             const currentId = ++autocompleteAbortId;
             autocompleteTimer = setTimeout(async () => {
                 try {
@@ -479,9 +493,9 @@
         }
 
         async function searchWithDisambiguation(query, type) {
-            if (!getApiKey()) {
+            if (!hasWorkerOrKey()) {
                 hideAllStates();
-                errorMessage.textContent = 'Manca la chiave Gemini API. Clicca "Imposta API Key" in alto a destra per inserirla.';
+                errorMessage.textContent = 'Configurazione API mancante. Verifica l\'URL del Worker o la chiave Gemini API.';
                 errorSection.classList.remove('hidden');
                 return;
             }
@@ -505,7 +519,7 @@
                     await performStreamingLookup(options[0] || { title: query, type, year: '' });
                 }
             } catch (err) {
-                errorMessage.textContent = 'Errore durante la ricerca. Verifica che la tua API Key sia valida e riprova.';
+                errorMessage.textContent = 'Errore durante la ricerca. Controlla che il Worker sia attivo e che la chiave Gemini sia valida.';
                 loadingSection.classList.add('hidden');
                 errorSection.classList.remove('hidden');
             } finally {
@@ -536,7 +550,7 @@
                 renderResult(data, sources);
                 saveToHistory(data.title || option.title, data.type || option.type);
             } catch {
-                errorMessage.textContent = 'Non siamo riusciti a completare la verifica. Controlla la API Key o riprova.';
+                errorMessage.textContent = 'Non siamo riusciti a completare la verifica. Controlla il Worker o riprova.';
                 loadingSection.classList.add('hidden');
                 errorSection.classList.remove('hidden');
             } finally {
