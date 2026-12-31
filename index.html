@@ -599,8 +599,15 @@
             document.getElementById('resGenre').textContent = data.genre || '';
             document.getElementById('resSynopsis').textContent = data.synopsis || '';
             document.getElementById('justWatchLink').href = `https://www.justwatch.com/it/cerca?q=${encodeURIComponent(title)}`;
-            const availCount = PLATFORMS.filter(p => data.platforms?.[p.id]?.available).length;
-            document.getElementById('resAvailableSummary').textContent = availCount > 0 ? `Disponibile su ${availCount}/6` : 'Non rilevato sulle 6';
+            const availPlatforms = PLATFORMS.filter(p => data.platforms?.[p.id]?.available);
+            const summaryEl = document.getElementById('resAvailableSummary');
+            if (availPlatforms.length > 0) {
+                summaryEl.textContent = `✓ Disponibile su: ${availPlatforms.map(p => p.name).join(', ')}`;
+                summaryEl.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
+            } else {
+                summaryEl.textContent = 'Non disponibile sulle 6 piattaforme';
+                summaryEl.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+            }
             renderResultCards(data);
 
             const sc = document.getElementById('sourcesContainer');
@@ -615,12 +622,14 @@
 
         function renderResultCards(data) {
             const title = data.title || '';
-            const platformsToShow = PLATFORMS.filter(p => activePlatformIds.has(p.id));
+            const platformsToShow = PLATFORMS
+                .filter(p => activePlatformIds.has(p.id))
+                .sort((a, b) => Number(Boolean(data.platforms?.[b.id]?.available)) - Number(Boolean(data.platforms?.[a.id]?.available)));
             document.getElementById('filterHint').classList.toggle('hidden', platformsToShow.length === PLATFORMS.length);
             document.getElementById('platformCardsGrid').innerHTML = platformsToShow.map(p => {
                 const info = data.platforms?.[p.id] || { available: false, mode: 'Non disponibile', note: '' };
                 const isAvail = Boolean(info.available);
-                return `<article class="flex flex-col justify-between rounded-2xl border p-4 ${isAvail ? `${p.cardBorder} ${p.cardGlow}` : 'border-white/5 bg-surface-800/40 opacity-75'}"><div><div class="flex items-center justify-between gap-2 mb-2"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${p.dot}"></span><h4 class="font-bold text-white">${p.name}</h4></div><span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${isAvail ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35' : 'bg-slate-800 text-slate-400 border-white/10'}">${isAvail ? (info.mode || 'Disponibile') : 'Non disponibile'}</span></div><p class="text-xs text-slate-300 mb-4">${info.note || (isAvail ? 'In catalogo Italia.' : 'Non rilevato.')}</p></div><a href="${p.searchUrl(title)}" target="_blank" rel="noopener noreferrer" class="text-center text-xs font-semibold px-3 py-2 rounded-xl border ${p.btnClass}">Cerca su ${p.name}</a></article>`;
+                return `<article class="flex flex-col justify-between rounded-2xl border p-4 transition-all ${isAvail ? `border-emerald-400/60 bg-emerald-500/10 ring-1 ring-emerald-400/30 shadow-lg shadow-emerald-950/40` : 'border-white/5 bg-surface-900/40 opacity-45 grayscale'}"><div><div class="flex items-center justify-between gap-2 mb-2"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full ${p.dot}"></span><h4 class="font-extrabold text-base ${isAvail ? 'text-white' : 'text-slate-400'}">${p.name}</h4></div><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${isAvail ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-800 text-slate-500 border-white/10'}">${isAvail ? `✓ ${info.mode || 'Disponibile'}` : 'Non disponibile'}</span></div><p class="text-xs mb-4 ${isAvail ? 'text-emerald-100/90' : 'text-slate-500'}">${info.note || (isAvail ? 'In catalogo Italia.' : 'Non rilevato.')}</p></div><a href="${p.searchUrl(title)}" target="_blank" rel="noopener noreferrer" class="text-center text-xs font-bold px-3 py-2 rounded-xl border ${isAvail ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-300' : 'bg-surface-800 text-slate-400 border-white/10'}">${isAvail ? `Guarda su ${p.name}` : `Cerca su ${p.name}`}</a></article>`;
             }).join('');
         }
 
