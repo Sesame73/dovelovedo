@@ -557,7 +557,8 @@
                     seen.add(key);
                     unique.push(item);
                 }
-                unique.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+                // Ordina per numero di voti (vote_count) così emergono subito i film storici più iconici
+                unique.sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0) || (b.popularity || 0) - (a.popularity || 0));
 
                 const options = unique
                     .filter(item => {
@@ -566,7 +567,7 @@
                         if (selectedType === 'Documentari') return Array.isArray(item.genre_ids) && item.genre_ids.includes(99);
                         return true;
                     })
-                    .slice(0, 16)
+                    .slice(0, 30)
                     .map(item => {
                         const isMovie = item.media_type === 'movie';
                         const rawDate = isMovie ? item.release_date : item.first_air_date;
@@ -588,7 +589,7 @@
                     errorSection.classList.remove('hidden');
                     return;
                 }
-                disambigBadge.textContent = 'Filmografia';
+                disambigBadge.textContent = 'Filmografia (più famosi)';
                 disambigTitle.innerHTML = `Film e Serie TV con <span class="text-brand-400">${personName.replace(/</g, '&lt;')}</span>`;
                 disambiguationGrid.innerHTML = options.map((opt, idx) =>
                     `<button type="button" onclick="selectDisambiguationOption(${idx})" class="text-left bg-surface-800/60 hover:bg-surface-800 border border-white/10 hover:border-brand-500/50 rounded-2xl p-4 cursor-pointer"><div class="text-xs text-brand-300 font-semibold mb-1">${opt.type}${opt.year ? ` • ${opt.year}` : ''}</div><div class="text-base font-bold text-white">${opt.title}</div><div class="text-xs text-slate-300 mt-1">${opt.shortDescription || ''}</div></button>`
