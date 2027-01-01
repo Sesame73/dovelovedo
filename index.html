@@ -153,12 +153,6 @@
                             <button type="button" data-type="Tutti" class="type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all bg-brand-500/20 text-brand-300 border border-brand-500/30 cursor-pointer">Tutti</button>
                             <button type="button" data-type="Film" class="type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent cursor-pointer">Film</button>
                             <button type="button" data-type="Serie TV" class="type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent cursor-pointer">Serie TV</button>
-                            <button type="button" data-type="Documentari" class="type-filter-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent cursor-pointer">Documentari</button>
-                        </div>
-                        <div class="flex items-center gap-2 text-xs text-slate-400">
-                            <span>🇮🇹 Italia</span>
-                            <span class="text-slate-600">•</span>
-                            <span id="activePlatformCount" class="text-slate-300 font-medium">6/6 piattaforme</span>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 px-1 pb-1" id="platformFilterBar" aria-label="Indicatori piattaforme"></div>
@@ -410,7 +404,6 @@
         }
 
         function renderPlatformFilters() {
-            // Trasforma la barra in indicatori di stato non cliccabili (senza "Tutte le 6")
             const bar = document.getElementById('platformFilterBar');
             const availableMap = lastResultData?.platforms || null;
             const hasResult = Boolean(availableMap && !resultSection.classList.contains('hidden'));
@@ -427,32 +420,6 @@
             }).join('');
 
             bar.innerHTML = chips;
-            const availCount = hasResult ? PLATFORMS.filter(p => availableMap[p.id]?.available).length : PLATFORMS.length;
-            document.getElementById('activePlatformCount').textContent = hasResult
-                ? `${availCount}/${PLATFORMS.length} disponibili`
-                : '6/6 piattaforme';
-        }
-
-        function toggleAllPlatforms() {
-            // Disabilitato: i badge delle piattaforme sono solo indicatori di risultato
-        }
-
-        function togglePlatform() {
-            // Disabilitato: i badge delle piattaforme sono solo indicatori di risultato
-        }
-
-        function toggleAllPlatforms() {
-            activePlatformIds = activePlatformIds.size === PLATFORMS.length ? new Set(['netflix']) : new Set(PLATFORMS.map(p => p.id));
-            renderPlatformFilters();
-        }
-
-        function togglePlatform(id) {
-            if (activePlatformIds.has(id)) {
-                if (activePlatformIds.size > 1) activePlatformIds.delete(id);
-            } else {
-                activePlatformIds.add(id);
-            }
-            renderPlatformFilters();
         }
 
         function quickSearch(title, type) {
@@ -463,7 +430,7 @@
         }
 
         function clearQuery() { queryInput.value = ''; clearInputBtn.classList.add('hidden'); hideAutocomplete(); queryInput.focus(); }
-        function resetApp(e) { if (e) e.preventDefault(); clearQuery(); hideAllStates(); lastResultData = null; }
+        function resetApp(e) { if (e) e.preventDefault(); clearQuery(); hideAllStates(); lastResultData = null; renderPlatformFilters(); }
         function hideAllStates() { [loadingSection, disambiguationSection, errorSection, resultSection].forEach(el => el.classList.add('hidden')); }
         function hideAutocomplete() { autocompleteDropdown.classList.add('hidden'); }
         function backToDisambiguation() {
@@ -583,7 +550,6 @@
                     .filter(item => {
                         if (selectedType === 'Film') return item.media_type === 'movie';
                         if (selectedType === 'Serie TV') return item.media_type === 'tv';
-                        if (selectedType === 'Documentari') return Array.isArray(item.genre_ids) && item.genre_ids.includes(99);
                         return true;
                     })
                     .slice(0, 30)
@@ -636,11 +602,6 @@
                 .filter(item => {
                     if (type === 'Film') return item.media_type === 'movie';
                     if (type === 'Serie TV') return item.media_type === 'tv';
-                    if (type === 'Documentari') {
-                        return (item.media_type === 'movie' || item.media_type === 'tv') &&
-                            Array.isArray(item.genre_ids) &&
-                            item.genre_ids.includes(99);
-                    }
                     return item.media_type === 'movie' || item.media_type === 'tv';
                 })
                 .slice(0, maxItems)
@@ -801,7 +762,6 @@
         }
 
         function renderResultCards(data) {
-            // Mostra sempre tutte le 6 piattaforme, ordinando prima quelle disponibili
             const platformsToShow = [...PLATFORMS]
                 .sort((a, b) => Number(Boolean(data.platforms?.[b.id]?.available)) - Number(Boolean(data.platforms?.[a.id]?.available)));
             document.getElementById('filterHint').classList.add('hidden');
