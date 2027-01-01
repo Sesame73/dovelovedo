@@ -221,8 +221,8 @@
                         <span id="backToDisambigLabel">Cambia titolo</span>
                     </button>
                 </div>
-                <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-6 border-b border-white/10">
-                    <div class="flex-1">
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-white/10">
+                    <div class="flex-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-2 mb-3">
                             <span id="resType" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-500/20 text-brand-300 border border-brand-500/30">Serie TV</span>
                             <span id="resYear" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-slate-300 border border-white/10">2023</span>
@@ -232,9 +232,14 @@
                         <p id="resGenre" class="text-sm font-medium text-indigo-300 mb-3"></p>
                         <p id="resSynopsis" class="text-slate-300 text-sm sm:text-base leading-relaxed"></p>
                     </div>
-                    <a id="justWatchLink" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl">
-                        Verifica su JustWatch IT
-                    </a>
+                    <div class="w-40 sm:w-48 shrink-0 mx-auto md:mx-0 flex flex-col gap-3">
+                        <div id="posterWrap" class="hidden rounded-2xl overflow-hidden border border-white/15 bg-surface-800 shadow-xl shadow-black/50 aspect-[2/3]">
+                            <img id="resPoster" src="" alt="" class="w-full h-full object-cover" loading="lazy" />
+                        </div>
+                        <a id="justWatchLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl text-center">
+                            Verifica su JustWatch IT
+                        </a>
+                    </div>
                 </div>
                 <div class="mt-6">
                     <div class="flex items-center justify-between mb-4">
@@ -503,6 +508,7 @@
                     title: isMovie ? (item.title || item.original_title) : (item.name || item.original_name),
                     type: isMovie ? 'Film' : 'Serie TV',
                     year: rawDate ? rawDate.slice(0, 4) : '',
+                    posterPath: item.poster_path || '',
                     shortDescription: item.overview ? (item.overview.slice(0, 140) + (item.overview.length > 140 ? '…' : '')) : ''
                 };
                 queryInput.value = option.title;
@@ -563,6 +569,7 @@
                             title: isMovie ? (item.title || item.original_title) : (item.name || item.original_name),
                             type: isMovie ? 'Film' : 'Serie TV',
                             year: rawDate ? rawDate.slice(0, 4) : '',
+                            posterPath: item.poster_path || '',
                             shortDescription: roleNote || (item.overview ? (item.overview.slice(0, 120) + '…') : '')
                         };
                     });
@@ -614,6 +621,7 @@
                         title: isMovie ? (item.title || item.original_title) : (item.name || item.original_name),
                         type: isMovie ? 'Film' : 'Serie TV',
                         year: rawDate ? rawDate.slice(0, 4) : '',
+                        posterPath: item.poster_path || '',
                         shortDescription: item.overview ? (item.overview.slice(0, 140) + (item.overview.length > 140 ? '…' : '')) : ''
                     };
                 });
@@ -708,12 +716,14 @@
 
                 const isMovie = mediaType === 'movie';
                 const rawDate = isMovie ? res.release_date : res.first_air_date;
+                const posterPath = res.poster_path || option.posterPath || '';
                 const data = {
                     title: isMovie ? (res.title || option.title) : (res.name || option.title),
                     year: rawDate ? rawDate.slice(0, 4) : (option.year || 'N/D'),
                     type: isMovie ? 'Film' : 'Serie TV',
                     genre: (res.genres || []).map(g => g.name).join(', '),
                     synopsis: res.overview || option.shortDescription || '',
+                    posterUrl: posterPath ? `https://image.tmdb.org/t/p/w342${posterPath}` : '',
                     platforms
                 };
                 const sources = itProviders.link ? [{ uri: itProviders.link, title: 'TMDB / JustWatch Italia' }] : [];
@@ -739,6 +749,18 @@
             document.getElementById('resType').textContent = data.type || 'Titolo';
             document.getElementById('resGenre').textContent = data.genre || '';
             document.getElementById('resSynopsis').textContent = data.synopsis || '';
+
+            const posterWrap = document.getElementById('posterWrap');
+            const posterImg = document.getElementById('resPoster');
+            if (data.posterUrl) {
+                posterImg.src = data.posterUrl;
+                posterImg.alt = `Locandina di ${title}`;
+                posterWrap.classList.remove('hidden');
+            } else {
+                posterImg.removeAttribute('src');
+                posterWrap.classList.add('hidden');
+            }
+
             document.getElementById('justWatchLink').href = `https://www.justwatch.com/it/cerca?q=${encodeURIComponent(title)}`;
             const availPlatforms = PLATFORMS.filter(p => data.platforms?.[p.id]?.available);
             const summaryEl = document.getElementById('resAvailableSummary');
