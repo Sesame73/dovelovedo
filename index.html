@@ -227,9 +227,14 @@
         <!-- Risultati -->
         <section id="resultSection" class="hidden max-w-5xl mx-auto">
             <div class="bg-surface-900/95 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/40">
-                <div id="backToDisambigWrap" class="hidden mb-4">
-                    <button type="button" onclick="backToDisambiguation()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-brand-300 bg-brand-500/10 border border-brand-500/25 px-3.5 py-1.5 rounded-xl cursor-pointer">
-                        <span id="backToDisambigLabel">Cambia titolo</span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div id="backToDisambigWrap" class="hidden">
+                        <button type="button" onclick="backToDisambiguation()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-brand-300 bg-brand-500/10 hover:bg-brand-500/20 border border-brand-500/25 px-3.5 py-2 rounded-xl cursor-pointer transition-colors">
+                            <span id="backToDisambigLabel">Cambia titolo</span>
+                        </button>
+                    </div>
+                    <button type="button" onclick="resetApp()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-3.5 py-2 rounded-xl cursor-pointer transition-colors ml-auto">
+                        <span>← Nuova ricerca</span>
                     </button>
                 </div>
                 <div class="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-white/10">
@@ -386,6 +391,19 @@
             renderHistory();
             setupTypeFilters();
 
+            // Gestisce il tasto "Indietro" di Android/telecomando TV
+            window.addEventListener('popstate', () => {
+                if (!resultSection.classList.contains('hidden')) {
+                    if (disambiguationOptions.length > 1) {
+                        backToDisambiguation(false);
+                    } else {
+                        resetApp(null, false);
+                    }
+                } else if (!disambiguationSection.classList.contains('hidden')) {
+                    resetApp(null, false);
+                }
+            });
+
             queryInput.addEventListener('input', () => {
                 const val = queryInput.value.trim();
                 clearInputBtn.classList.toggle('hidden', val.length === 0);
@@ -481,12 +499,22 @@
         }
 
         function clearQuery() { queryInput.value = ''; clearInputBtn.classList.add('hidden'); hideAutocomplete(); queryInput.focus(); }
-        function resetApp(e) { if (e) e.preventDefault(); clearQuery(); hideAllStates(); lastResultData = null; renderPlatformFilters(); }
+        function resetApp(e, scrollToTop = true) {
+            if (e) e.preventDefault();
+            clearQuery();
+            hideAllStates();
+            lastResultData = null;
+            disambiguationOptions = [];
+            renderPlatformFilters();
+            if (scrollToTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
         function hideAllStates() { [loadingSection, disambiguationSection, errorSection, resultSection].forEach(el => el.classList.add('hidden')); }
         function hideAutocomplete() { autocompleteDropdown.classList.add('hidden'); }
-        function backToDisambiguation() {
+        function backToDisambiguation(push = false) {
             resultSection.classList.add('hidden');
             disambiguationSection.classList.remove('hidden');
+            if (push) history.pushState({ view: 'disambig' }, '');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         function scheduleAutocomplete(val) {
             clearTimeout(autocompleteTimer);
@@ -634,6 +662,7 @@
                 ).join('');
                 loadingSection.classList.add('hidden');
                 disambiguationSection.classList.remove('hidden');
+                history.pushState({ view: 'disambig' }, '');
             } catch {
                 errorMessage.textContent = 'Aggiorna il codice del Worker Cloudflare per attivare la filmografia delle persone.';
                 loadingSection.classList.add('hidden');
@@ -697,6 +726,7 @@
                     ).join('');
                     loadingSection.classList.add('hidden');
                     disambiguationSection.classList.remove('hidden');
+                    history.pushState({ view: 'disambig' }, '');
                 } else {
                     await performStreamingLookup(options[0] || { title: query, type, year: '' });
                 }
@@ -839,6 +869,8 @@
 
             loadingSection.classList.add('hidden');
             resultSection.classList.remove('hidden');
+            history.pushState({ view: 'result' }, '');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function renderResultCards(data) {
