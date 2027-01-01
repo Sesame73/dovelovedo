@@ -234,7 +234,7 @@
                     </div>
                     <div class="w-40 sm:w-48 shrink-0 mx-auto md:mx-0 flex flex-col gap-3">
                         <div id="posterWrap" class="hidden rounded-2xl overflow-hidden border border-white/15 bg-surface-800 shadow-xl shadow-black/50 aspect-[2/3]">
-                            <img id="resPoster" src="" alt="" class="w-full h-full object-cover" loading="lazy" />
+                            <img id="resPoster" src="" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" loading="eager" />
                         </div>
                         <a id="justWatchLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl text-center">
                             Verifica su JustWatch IT
@@ -717,13 +717,16 @@
                 const isMovie = mediaType === 'movie';
                 const rawDate = isMovie ? res.release_date : res.first_air_date;
                 const posterPath = res.poster_path || option.posterPath || '';
+                const backdropPath = res.backdrop_path || '';
+                const imagePath = posterPath || backdropPath;
                 const data = {
                     title: isMovie ? (res.title || option.title) : (res.name || option.title),
                     year: rawDate ? rawDate.slice(0, 4) : (option.year || 'N/D'),
                     type: isMovie ? 'Film' : 'Serie TV',
                     genre: (res.genres || []).map(g => g.name).join(', '),
                     synopsis: res.overview || option.shortDescription || '',
-                    posterUrl: posterPath ? `https://image.tmdb.org/t/p/w342${posterPath}` : '',
+                    posterUrl: imagePath ? `https://image.tmdb.org/t/p/w500${imagePath}` : '',
+                    fallbackPosterUrl: (posterPath && backdropPath) ? `https://image.tmdb.org/t/p/w500${backdropPath}` : '',
                     platforms
                 };
                 const sources = itProviders.link ? [{ uri: itProviders.link, title: 'TMDB / JustWatch Italia' }] : [];
@@ -753,10 +756,19 @@
             const posterWrap = document.getElementById('posterWrap');
             const posterImg = document.getElementById('resPoster');
             if (data.posterUrl) {
+                posterImg.onerror = () => {
+                    if (data.fallbackPosterUrl && posterImg.src !== data.fallbackPosterUrl) {
+                        posterImg.src = data.fallbackPosterUrl;
+                    } else {
+                        posterImg.removeAttribute('src');
+                        posterWrap.classList.add('hidden');
+                    }
+                };
                 posterImg.src = data.posterUrl;
                 posterImg.alt = `Locandina di ${title}`;
                 posterWrap.classList.remove('hidden');
             } else {
+                posterImg.onerror = null;
                 posterImg.removeAttribute('src');
                 posterWrap.classList.add('hidden');
             }
