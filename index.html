@@ -44,6 +44,12 @@
             background-size: 200% 100%;
             animation: shimmer 1.5s infinite linear;
         }
+        /* Evidenziazione visibile solo con telecomando TV / tastiera (non altera il touch su smartphone) */
+        :focus-visible {
+            outline: 3px solid #38bdf8 !important;
+            outline-offset: 3px !important;
+            box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.25) !important;
+        }
     </style>
 </head>
 <body class="bg-surface-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-brand-500/30 selection:text-brand-200 flex flex-col">
@@ -397,7 +403,42 @@
                 if (!query) return;
                 searchWithDisambiguation(query, selectedType);
             });
+
+            setupTVNavigation();
         });
+
+        // Navigazione spaziale con frecce del telecomando TV (D-Pad)
+        function setupTVNavigation() {
+            document.addEventListener('keydown', (e) => {
+                const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+                if (!keys.includes(e.key)) return;
+
+                const active = document.activeElement;
+                // Se si sta scrivendo nell'input di ricerca, lascia funzionare frecce Sinistra/Destra sul testo
+                if (active === queryInput && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+
+                const selector = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+                const focusables = Array.from(document.querySelectorAll(selector)).filter(el => {
+                    const rect = el.getBoundingClientRect();
+                    return rect.width > 0 && rect.height > 0 && window.getComputedStyle(el).visibility !== 'hidden';
+                });
+
+                if (!focusables.length) return;
+                const currentIdx = focusables.indexOf(active);
+
+                if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    const nextIdx = (currentIdx + 1) % focusables.length;
+                    focusables[nextIdx].focus();
+                    focusables[nextIdx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    const prevIdx = currentIdx <= 0 ? focusables.length - 1 : currentIdx - 1;
+                    focusables[prevIdx].focus();
+                    focusables[prevIdx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+        }
 
         function setupTypeFilters() {
             document.querySelectorAll('.type-filter-btn').forEach(btn => {
