@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.sesame73.twa",
+        "sha256_cert_fingerprints": ["9B:53:32:42:97:8C:04:A9:50:07:63:87:CA:38:89:DB:F3:AD:27:89:66:77:14:35:13:28:0B:4F:03:96:B3:30"]
+      }
+    }]
