@@ -1,14 +1,16 @@
 {
-"name": "DoveLoVedo — Streaming Italia",
-"short_name": "DoveLoVedo",
-"description": "Controlla la disponibilità di film e serie TV in Italia su Netflix, NOW TV, Paramount+, Disney+, Apple TV+ e HBO Max.",
+"name": "Dove lo vedo",
+"short_name": "Dove lo vedo",
+"id": "https://sesame73.github.io/dovelovedo/",
+"description": "Disponibilità film e serie TV in Italia",
 "start_url": "/dovelovedo/",
 "scope": "/dovelovedo/",
 "display": "standalone",
 "orientation": "any",
+"dir": "ltr",
+"lang": "it-IT",
 "background_color": "#07090e",
 "theme_color": "#07090e",
-"lang": "it-IT",
 "categories": ["entertainment", "movies", "tv"],
 "icons": [
 {
